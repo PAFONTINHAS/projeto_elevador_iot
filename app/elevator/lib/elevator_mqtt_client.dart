@@ -2,12 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 
 class ElevatorMqttClient {
   // Mesmas configurações de conexão segura (TLS/SSL 8883) do LedMqttClient.kt
-  static const String _brokerHost = 'e40e0ea0.ala.us-east-1.emqxsl.com'; 
+  static const String _brokerHost = 'e40e0ea0.ala.us-east-1.emqxsl.com';
   static const int _brokerPort = 8883;
   static const String _mqttUser = 'tads';
   static const String _mqttPassword = "tads";
@@ -26,8 +27,13 @@ class ElevatorMqttClient {
 
   Future<void> connect({
     required void Function() onConnected,
-    required void Function(int andarAtual, String estado, String direcao, int? destino)
-        onElevatorState,
+    required void Function(
+      int andarAtual,
+      String estado,
+      String direcao,
+      int? destino,
+    )
+    onElevatorState,
     required void Function(String status, String mensagem) onCommandResponse,
     required void Function() onDisconnected,
   }) async {
@@ -36,7 +42,11 @@ class ElevatorMqttClient {
     final clientId =
         'flutter_elevador_${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(9999)}';
 
-    final client = MqttServerClient.withPort(_brokerHost, clientId, _brokerPort);
+    final client = MqttServerClient.withPort(
+      _brokerHost,
+      clientId,
+      _brokerPort,
+    );
     client.logging(on: false);
     client.secure = true;
     client.securityContext = SecurityContext.defaultContext;
@@ -93,8 +103,13 @@ class ElevatorMqttClient {
   void _handleMessage(
     String topic,
     String payload, {
-    required void Function(int andarAtual, String estado, String direcao, int? destino)
-        onElevatorState,
+    required void Function(
+      int andarAtual,
+      String estado,
+      String direcao,
+      int? destino,
+    )
+    onElevatorState,
     required void Function(String status, String mensagem) onCommandResponse,
   }) {
     try {
@@ -125,10 +140,7 @@ class ElevatorMqttClient {
       throw Exception('Cliente MQTT desconectado');
     }
 
-    final payload = jsonEncode({
-      'acao': 'chamar',
-      'andar': floor,
-    });
+    final payload = jsonEncode({'acao': 'chamar', 'andar': floor});
 
     _publish(_commandTopic, payload);
   }
